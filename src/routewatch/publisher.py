@@ -6,6 +6,8 @@ from .capture import CapturedMessage
 from .config import KafkaSettings
 
 
+# Reference: Confluent Kafka Python producer API
+# https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html
 class KafkaPublisher:
     """Queue captured payloads and report delivery failures."""
 
@@ -22,9 +24,13 @@ class KafkaPublisher:
     ) -> None:
         if queue_timeout < 0:
             raise ValueError("queue_timeout must be zero or positive")
+        # Reference: Monotonic clock for measuring elapsed time and deadlines
+        # https://docs.python.org/3.12/library/time.html#time.monotonic
         self._raise_if_delivery_failed()
         deadline = monotonic() + queue_timeout
 
+        # Reference: Asynchronous publishing, queue limits and delivery callbacks
+        # https://docs.confluent.io/kafka-clients/python/current/overview.html#asynchronous-writes
         while True:
             try:
                 self._producer.produce(
@@ -74,6 +80,8 @@ class KafkaPublisher:
             raise RuntimeError(f"Kafka delivery failed: {self._delivery_error}")
 
 
+# Reference: librdkafka producer configuration properties
+# https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md
 def create_producer(settings: KafkaSettings) -> Producer:
     """Create the Kafka client used by RouteWatch."""
     return Producer(

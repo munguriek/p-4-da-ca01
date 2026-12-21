@@ -19,6 +19,8 @@ from .worker import persist_batch
 logger = logging.getLogger(__name__)
 
 
+# Reference: librdkafka consumer configuration properties
+# https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md
 def create_consumer(settings: KafkaSettings, *, group_id: str) -> Consumer:
     return Consumer(
         {
@@ -35,6 +37,8 @@ def create_consumer(settings: KafkaSettings, *, group_id: str) -> Consumer:
     )
 
 
+# Reference: Kafka message payload, headers, timestamps and metadata
+# https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#confluent_kafka.Message
 def to_raw_record(message: Message, *, kafka_cluster_id: str) -> RawRecord:
     error = message.error()
 
@@ -61,6 +65,8 @@ def to_raw_record(message: Message, *, kafka_cluster_id: str) -> RawRecord:
 
         return values[0].decode("ascii")
 
+    # Reference: Parsing ISO-formatted datetime strings
+    # https://docs.python.org/3.12/library/datetime.html#datetime.datetime.fromisoformat
     captured = capture_message(
         payload,
         run_id=UUID(header_text("routewatch_run_id")),
@@ -81,6 +87,8 @@ def to_raw_record(message: Message, *, kafka_cluster_id: str) -> RawRecord:
     )
 
 
+# Reference: Kafka consumer lifecycle, metadata, subscription and batch consumption.
+# https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html#confluent_kafka.Consumer
 def run_raw_worker(
     kafka: KafkaSettings,
     postgres: PostgresSettings,
@@ -143,7 +151,7 @@ def run_raw_worker(
             )
 
             processed += len(records)
-            last_activity = monotonic()
+            last_activity = monotonic()  # clock for measuring consumer inactivity
 
             logger.info(
                 "processed=%d inserted=%d replayed=%d",

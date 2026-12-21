@@ -15,6 +15,9 @@ from .stream import IncompleteMessageError
 logger = logging.getLogger(__name__)
 
 
+# References: HTTP Retry-After semantics and date parsing
+# https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3
+# https://docs.python.org/3.12/library/email.utils.html#email.utils.parsedate_to_datetime
 def _retry_after_seconds(
     response: httpx.Response,
     *,
@@ -58,6 +61,8 @@ def collect_messages(
             reason = "end of stream"
             retry_after = 0.0
             try:
+                # Reference: Resource cleanup using contextlib.closing
+                # https://docs.python.org/3.12/library/contextlib.html#contextlib.closing
                 with closing(
                     iter_ris_messages(client, collector=collector)
                 ) as messages:
@@ -73,6 +78,8 @@ def collect_messages(
 
                         if max_messages and total >= max_messages:
                             break
+            # Reference: HTTPX exception hierarchy
+            # https://www.python-httpx.org/exceptions/
             except httpx.HTTPStatusError as error:
                 status = error.response.status_code
                 if status not in {408, 429, 500, 502, 503, 504}:
@@ -93,6 +100,8 @@ def collect_messages(
                 reason = type(error).__name__
             if max_messages and total >= max_messages:
                 break
+            # Reference: Retry delays and bounded exponential backoff
+            # https://urllib3.readthedocs.io/en/stable/reference/urllib3.util.html#urllib3.util.Retry
             delay = max(backoff, retry_after)
             publisher.flush(timeout=35)
             logger.warning(

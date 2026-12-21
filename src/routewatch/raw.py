@@ -9,6 +9,16 @@ from .capture import CapturedMessage
 RAW_SCHEMA = "routewatch_raw"
 
 
+# Reference: Explicit transaction management
+# https://www.psycopg.org/psycopg3/docs/basic/transactions.html
+# Reference: Dynamic SQL composition and qualified identifiers
+# https://www.psycopg.org/psycopg3/docs/api/sql.html
+# Reference: BYTEA storage to preserve the original JSON payload
+# https://www.postgresql.org/docs/18/datatype-binary.html
+# Reference: Connection transaction state and INTRANS validation
+# https://www.psycopg.org/psycopg3/docs/api/objects.html#psycopg.ConnectionInfo.transaction_status
+# Reference: Conflict handling and INSERT RETURNING
+# https://www.postgresql.org/docs/18/sql-insert.html
 @dataclass(frozen=True)
 class RawRecord:
     kafka_cluster_id: str
@@ -28,6 +38,7 @@ def initialize_raw_storage(
     *,
     schema: str = RAW_SCHEMA,
 ) -> None:
+
     with connection.transaction():
         connection.execute(
             sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(sql.Identifier(schema))
@@ -105,6 +116,7 @@ def store_raw_record(
     if inserted is not None:
         return True
 
+    # check that a skipped record really matches the stored data
     existing = connection.execute(
         sql.SQL(
             """

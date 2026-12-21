@@ -7,6 +7,8 @@ import pytest
 from routewatch.source import iter_ris_messages
 
 
+# HTTPX already provides MockTransport to test HTTP behaviour with controlled responses
+# https://www.python-httpx.org/advanced/transports/
 def test_streams_original_bytes_using_the_selected_collector():
     payload = b'{"type":"ris_message","data":{"type":"UPDATE","id":"event-1"}}  '
 
