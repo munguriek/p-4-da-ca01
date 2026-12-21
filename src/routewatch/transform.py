@@ -1,3 +1,6 @@
+# https://ris-live.ripe.net/manual/
+# https://docs.python.org/3.12/library/ipaddress.html
+# https://dev.bgpstream.caida.org/docs/tutorials/pybgpstream
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
