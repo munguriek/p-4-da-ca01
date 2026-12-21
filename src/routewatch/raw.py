@@ -8,6 +8,7 @@ from .capture import CapturedMessage
 
 RAW_SCHEMA = "routewatch_raw"
 
+
 # Reference: Explicit transaction management
 # https://www.psycopg.org/psycopg3/docs/basic/transactions.html
 # Reference: Dynamic SQL composition and qualified identifiers
@@ -37,7 +38,7 @@ def initialize_raw_storage(
     *,
     schema: str = RAW_SCHEMA,
 ) -> None:
-   
+
     with connection.transaction():
         connection.execute(
             sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(sql.Identifier(schema))

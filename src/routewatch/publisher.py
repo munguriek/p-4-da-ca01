@@ -5,6 +5,7 @@ from confluent_kafka import KafkaError, Message, Producer
 from .capture import CapturedMessage
 from .config import KafkaSettings
 
+
 # Reference: Confluent Kafka Python producer API
 # https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html
 class KafkaPublisher:
@@ -77,6 +78,7 @@ class KafkaPublisher:
     def _raise_if_delivery_failed(self) -> None:
         if self._delivery_error is not None:
             raise RuntimeError(f"Kafka delivery failed: {self._delivery_error}")
+
 
 # Reference: librdkafka producer configuration properties
 # https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md

@@ -151,7 +151,7 @@ def run_raw_worker(
             )
 
             processed += len(records)
-            last_activity = monotonic() # clock for measuring consumer inactivity
+            last_activity = monotonic()  # clock for measuring consumer inactivity
 
             logger.info(
                 "processed=%d inserted=%d replayed=%d",

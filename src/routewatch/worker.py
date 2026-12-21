@@ -5,6 +5,7 @@ from confluent_kafka import Consumer, KafkaException, TopicPartition
 
 from .raw import RAW_SCHEMA, RawRecord, store_raw_record
 
+
 # Reference: At-least-once processing and offset commit ordering
 # https://docs.confluent.io/kafka/design/delivery-semantics.html#consumer-receipt
 def persist_batch(

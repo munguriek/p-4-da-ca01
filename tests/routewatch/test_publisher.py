@@ -12,6 +12,7 @@ TOPIC = "routewatch.ris.raw"
 RUN_ID = UUID(int=1)
 RECEIVED_AT = datetime(2026, 11, 20, 6, 0, 0, 123456, tzinfo=UTC)
 
+
 # https://docs.confluent.io/kafka-clients/python/2.16/overview.html
 @pytest.fixture
 def producer() -> Mock:
